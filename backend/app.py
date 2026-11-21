@@ -18,20 +18,31 @@ from services.emotion import build_emotion_analytics
 from services.search import SearchEngine
 
 
-def create_app() -> Flask:
+VALID_SEARCH_METHODS = {"bm25", "bm25_hybrid", "tfidf"}
+
+
+def create_app(
+    post_vault_csv: Path | None = None,
+    emotion_csv: Path | None = None,
+    models_dir: Path | None = None,
+) -> Flask:
     """Create and configure the SingaRoar Flask application."""
     app = Flask(__name__)
     CORS(app)
 
-    print(f"Loading posts from {POST_VAULT_CSV.name}...")
-    rows = load_posts(POST_VAULT_CSV)
+    post_csv = Path(post_vault_csv) if post_vault_csv is not None else POST_VAULT_CSV
+    emot_csv = Path(emotion_csv) if emotion_csv is not None else EMOTION_CSV
+    mdl_dir = Path(models_dir) if models_dir is not None else MODELS_DIR
+
+    print(f"Loading posts from {post_csv.name}...")
+    rows = load_posts(post_csv)
     analytics = build_post_analytics(rows)
 
     print("Loading search models...")
-    search_engine = SearchEngine(rows, MODELS_DIR)
+    search_engine = SearchEngine(rows, mdl_dir)
 
-    print(f"Loading emotion data from {EMOTION_CSV.name}...")
-    emotion_data = build_emotion_analytics(EMOTION_CSV)
+    print(f"Loading emotion data from {emot_csv.name}...")
+    emotion_data = build_emotion_analytics(emot_csv)
 
     print(
         f"SingaRoar backend ready: {len(rows)} posts, "
@@ -132,11 +143,17 @@ def create_app() -> Flask:
     @app.route("/api/search")
     def search_documents():
         query = request.args.get("q", "").strip()
-        method = request.args.get("method", "bm25")
+        method = request.args.get("method", "bm25").strip().lower()
+        if method not in VALID_SEARCH_METHODS:
+            return jsonify({
+                "error": f"Invalid 'method' parameter; expected one of: {', '.join(sorted(VALID_SEARCH_METHODS))}."
+            }), 400
         try:
             top_k = int(request.args.get("k", 20))
         except ValueError:
             return jsonify({"error": "Invalid 'k' parameter; expected integer."}), 400
+        if top_k < 1:
+            return jsonify({"error": "Invalid 'k' parameter; must be >= 1."}), 400
         return jsonify(search_engine.search(query=query, method=method, top_k=top_k))
 
     @app.route("/api/topic-colors")
@@ -154,9 +171,8 @@ def create_app() -> Flask:
     return app
 
 
-app = create_app()
-
 if __name__ == "__main__":
+    app = create_app()
     host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "5000"))
     debug = os.environ.get("FLASK_DEBUG", "1") == "1"

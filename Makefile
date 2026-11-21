@@ -1,4 +1,4 @@
-.PHONY: help install install-backend install-frontend backend frontend dev build lint
+.PHONY: help install install-backend install-frontend backend frontend dev build lint test
 
 PYTHON ?= python3
 
@@ -12,6 +12,7 @@ help:
 	@echo "  make dev               Start backend and frontend together"
 	@echo "  make build             Build the frontend for production"
 	@echo "  make lint              Run frontend ESLint checks"
+	@echo "  make test              Run backend pytest suite"
 
 install: install-backend install-frontend
 
@@ -46,3 +47,10 @@ build:
 
 lint:
 	cd frontend && npm run lint
+
+test:
+	@if command -v uv >/dev/null 2>&1; then \
+		cd backend && uv run pytest; \
+	else \
+		$(PYTHON) -m pytest backend/tests; \
+	fi
