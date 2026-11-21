@@ -16,20 +16,15 @@ Last updated: 2026-11-21
 
 ## Verification Status
 
-- **Backend** (`backend/.venv` installed locally, gitignored): verified live startup on 31,957 posts / 20 topics / 31,957 emotion records; `/api/health`, `/api/global-stats`, `/api/all` (16 keys), `/api/search` (`bm25`, `bm25_hybrid`, `tfidf`) all return `200`; invalid `k` returns `400`.
-- **Frontend** (`frontend/node_modules` installed locally, gitignored): `npm run lint` passes with **0 errors, 0 warnings**; `npm run build` succeeds (`dist/` built in ~1s).
+- **Backend** (`backend/.venv` installed locally, gitignored): `backend/.venv/bin/python -m pytest -v backend/tests` passes **7/7 tests** (unit tests on synthetic fixtures + live integration test on 31,957 posts / 20 topics / 31,957 emotion records with **zero** `scikit-learn` `InconsistentVersionWarning` warnings); `/api/search` validates `k` and `method` and returns `400` on invalid input.
+- **Frontend** (`frontend/node_modules` installed locally, gitignored): `npm run lint` passes with **0 errors, 0 warnings**; `npm run build` succeeds in <1s with **zero** chunk size warnings (`React.lazy` route splitting + vendor chunks `react-vendor`, `ui-vendor`, `charts-vendor`, custom SingaRoar SVG favicon).
+- **Notebooks**: All 10 notebooks updated to auto-detect repo root (`data/processed/`, `data/dictionaries/`, `backend/models/`), Colab `drive.mount` guarded with `try/except ImportError`, and `Stage_8_Clustering_and_Visualization.ipynb` trimmed from ~19.4 MB to ~522 KB by stripping 59 oversized embedded PNG outputs.
 
 ## Next Steps (Priority Order)
 
-1. **Live UI review & frontend polish**:
-   - Run `make dev` and inspect all routes (`/`, `/topics/:id`, `/timeline`, `/emotions`, `/search`, `/recommendations`) in the browser.
-   - Check remaining pages (`Recommendations.jsx`, `Timeline.jsx`, `TopicDeepDive.jsx`) for visual consistency, SingaRoar copy, and responsive layout.
-   - Add route-level code splitting (`React.lazy` / `Suspense`) to address Vite's >500 kB chunk warning (`index-*.js` is ~948 kB).
-   - Replace default Vite favicon with a custom SingaRoar icon.
-2. **Backend hardening & tests**:
-   - Address `scikit-learn` `InconsistentVersionWarning` (`1.6.1` → `1.9.1`) when loading `tfidf_posts_vectorizer.joblib` (either pin `scikit-learn` or rebuild/re-save the vectorizer from `PostVault.csv`).
-   - Add unit/API tests (`backend/tests/`) covering `SearchEngine`, `build_post_analytics`, `build_emotion_analytics`, and Flask endpoints.
-   - Check `Recommendations.jsx` to see if it should be backed by a real `/api/recommend` endpoint (e.g., content/topic similarity or heuristic ranking from Stage 9).
-3. **Notebooks cleanup**:
-   - Audit relative file paths in `notebooks/Stage_*.ipynb` (e.g., references to `utilities/` or `data/`) now that notebooks live inside `notebooks/`.
-   - Trim oversized embedded cell outputs in `notebooks/Stage_8_Clustering_and_Visualization.ipynb` (~19.8 MB) while preserving key plots or saving them cleanly.
+1. **Interactive browser QA**:
+   - Run `make dev` and visually walk through all routes (`/`, `/topics/:id`, `/timeline`, `/emotions`, `/search`, `/recommendations`) on desktop and mobile viewports.
+2. **Recommendations backend integration (optional)**:
+   - Evaluate wiring `Recommendations.jsx` to a dedicated `/api/recommend` endpoint (e.g., cosine/topic similarity or Stage 9 heuristic ranking) if deeper recommendation logic is desired.
+3. **Deployment / CI (optional)**:
+   - Add a GitHub Actions workflow running `make test`, `make lint`, and `make build` on push/PR.
