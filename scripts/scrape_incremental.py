@@ -7,12 +7,12 @@ then fetches only new posts/comments since then and appends them
 to the appropriate monthly CSV files.
 
 Usage:
-    python scrape_incremental.py
-    python scrape_incremental.py --subreddit singapore --limit 500
-    python scrape_incremental.py --download-media
+    python scripts/scrape_incremental.py
+    python scripts/scrape_incremental.py --subreddit singapore --limit 500
+    python scripts/scrape_incremental.py --download-media
 
 Cron example (run every 6 hours):
-    0 */6 * * * /path/to/.venv/bin/python /path/to/scrape_incremental.py >> /path/to/scrape.log 2>&1
+    0 */6 * * * /path/to/.venv/bin/python /path/to/scripts/scrape_incremental.py >> /path/to/scrape.log 2>&1
 """
 
 import argparse

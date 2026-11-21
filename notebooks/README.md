@@ -15,4 +15,4 @@ Run these notebooks in order to reproduce the full data processing, text mining,
 | 9 | [Stage_9_Document_Search.ipynb](Stage_9_Document_Search.ipynb) | Document retrieval and heuristic ranking (title weight, recency, upvotes, comments) |
 | Appendix | [Appendix_1_Sentiment_Labelling_Benchmark.ipynb](Appendix_1_Sentiment_Labelling_Benchmark.ipynb) | Benchmark evaluation of 6 sentiment/emotion labelling models |
 
-> **Note:** Stage 7 (emotion inference) is implemented as a standalone script at [`../emotion_inference.py`](../emotion_inference.py), with summary plotting scripts in [`../sentiment_plots/`](../sentiment_plots/).
+> **Note:** Stage 7 (emotion inference) is implemented as a standalone script at [`../scripts/emotion_inference.py`](../scripts/emotion_inference.py), with summary plotting in [`../scripts/plot_emotion_summary.py`](../scripts/plot_emotion_summary.py) (outputs saved under [`../outputs/emotion_plots/`](../outputs/emotion_plots/)) and a standalone Streamlit viewer at [`../streamlit/dashboard.py`](../streamlit/dashboard.py).

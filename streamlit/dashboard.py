@@ -2,10 +2,12 @@
 Streamlit emotion analysis dashboard.
 
 Usage:
-    uv run --no-sync --with streamlit --with plotly streamlit run emotion_dashboard.py
+    uv run --no-sync --with streamlit --with plotly streamlit run streamlit/dashboard.py
 """
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -17,7 +19,8 @@ from plotly.subplots import make_subplots
 # Config
 # ---------------------------------------------------------------------------
 
-DEFAULT_CSV = "intermediate_data/stopword_lemmatized_posts_0_labels_w_emot.csv"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_CSV = REPO_ROOT / "data" / "processed" / "stopword_lemmatized_posts_0_labels_w_emot.csv"
 
 EMOTION_COLORS = {
     "anger": "#d62728",
@@ -44,7 +47,7 @@ st.set_page_config(
 # ---------------------------------------------------------------------------
 
 @st.cache_data
-def load_data(path: str) -> pd.DataFrame:
+def load_data(path: str | Path) -> pd.DataFrame:
     df = pd.read_csv(path)
     df["year_month"] = (
         df["year"].astype(str) + "-" + df["month"].astype(str).str.zfill(2)

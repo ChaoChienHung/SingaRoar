@@ -2,9 +2,9 @@
 Generate analytical plots from a post-level emotion-labelled CSV.
 
 Usage:
-    uv run python plot_emotion_summary.py \
-      --input intermediate_data/stopword_lemmatized_posts_0_labels_w_emot.csv \
-      [--output-dir data/emotion_plots]
+    uv run python scripts/plot_emotion_summary.py \
+      --input data/processed/stopword_lemmatized_posts_0_labels_w_emot.csv \
+      [--output-dir outputs/emotion_plots]
 """
 
 from __future__ import annotations
@@ -21,6 +21,8 @@ import seaborn as sns
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 EMOTION_PALETTE = {
     "anger": "#d62728",
@@ -383,12 +385,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--input",
-        default="intermediate_data/stopword_lemmatized_posts_0_labels_w_emot.csv",
+        default=str(REPO_ROOT / "data" / "processed" / "stopword_lemmatized_posts_0_labels_w_emot.csv"),
         help="Path to the post-level CSV with predicted_emotion and prob_* columns.",
     )
     parser.add_argument(
         "--output-dir",
-        default="data/emotion_plots",
+        default=str(REPO_ROOT / "outputs" / "emotion_plots"),
         help="Directory for generated PNG plots.",
     )
     return parser.parse_args()

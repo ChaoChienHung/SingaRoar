@@ -8,14 +8,13 @@ Raw social media text flows through a multi-stage NLP and Information Retrieval 
 
 ```text
 SingaRoar/
-├── backend/                     # Modular Flask API + prebuilt models & datasets
+├── backend/                     # Modular Flask API + serialized search models
 │   ├── app.py                   # Flask app factory and REST endpoints
 │   ├── config.py                # Paths, topic/emotion labels, and color palettes
 │   ├── services/
 │   │   ├── analytics.py         # Topic, temporal, engagement, and timeline analytics
 │   │   ├── emotion.py           # Emotion distribution, trends, and confidence stats
 │   │   └── search.py            # BM25, title-boosted BM25 Hybrid, and TF-IDF search
-│   ├── data/                    # Dashboard-ready CSV datasets
 │   ├── models/                  # Saved BM25 and TF-IDF artifacts (.joblib)
 │   ├── pyproject.toml           # Python project metadata (uv)
 │   └── requirements.txt         # Python dependencies (pip)
@@ -23,11 +22,15 @@ SingaRoar/
 │   ├── index.html
 │   ├── package.json
 │   └── src/                     # Overview, Timeline, Sentiment, Search, Recommendations
+├── data/                        # Shared pipeline datasets and NLP lexicons
+│   ├── dictionaries/            # Singlish & slang lexicons (JSON, regex, CSV)
+│   └── processed/               # Cleaned posts and emotion-labelled CSV datasets
 ├── notebooks/                   # Stage 0–9 + Appendix Jupyter notebooks (see notebooks/README.md)
-├── data_scrape/                 # Historical (Arctic Shift) and incremental (PRAW) scrapers
-├── sentiment_plots/             # Standalone emotion visualization scripts and figures
-├── utilities/                   # Text preprocessing helpers, Singlish & slang dictionaries
-├── emotion_inference.py         # Stage 7 emotion inference script
+├── scripts/                     # CLI pipeline scripts (scraping, emotion inference, plotting)
+├── streamlit/                   # Standalone Streamlit emotion dashboard (dashboard.py)
+├── utilities/                   # Reusable text preprocessing module (pp_class.py)
+├── outputs/
+│   └── emotion_plots/           # Generated static emotion analysis figures (.png)
 └── Makefile                     # Unified dev, build, and lint commands
 ```
 
@@ -80,12 +83,12 @@ Large raw intermediate files are excluded from Git. To reproduce the pipeline fr
 
 **Historical scraping (Arctic Shift API):**
 ```bash
-python3 data_scrape/scrape.py --subreddit singapore --year 2025
+python3 scripts/scrape.py --subreddit singapore --year 2025
 ```
 
 **Incremental scraping (PRAW):** create a `.env` file in the project root with `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, and `REDDIT_USER_AGENT`, then run:
 ```bash
-python3 data_scrape/scrape_incremental.py --subreddit singapore --limit 1000
+python3 scripts/scrape_incremental.py --subreddit singapore --limit 1000
 ```
 
 ### Multi-Stage Processing
@@ -94,5 +97,5 @@ See [`notebooks/README.md`](notebooks/README.md) for the full stage-by-stage not
 
 1. **Cleaning & Linguistic Tagging** (`Stage 1–2`): Bot/duplicate/URL removal, POS & NER tagging.
 2. **Singlish & Text Normalization** (`Stage 3–5`): Singlish standardization, dictionary-based Singlish-to-English conversion (`singlish_count`), slang expansion, stopword removal, and lemmatization.
-3. **Indexing & Emotion Inference** (`Stage 6`, `emotion_inference.py`, `Appendix 1`): TF-IDF, BM25, Sentence-BERT representations, inverted index, and transformer-based emotion classification.
+3. **Indexing & Emotion Inference** (`Stage 6`, `scripts/emotion_inference.py`, `Appendix 1`): TF-IDF, BM25, Sentence-BERT representations, inverted index, and transformer-based emotion classification.
 4. **Clustering & Document Search** (`Stage 8–9`): SVD + Silhouette-guided K-means clustering, t-SNE visualization, and document search with heuristic ranking rules.

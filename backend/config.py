@@ -1,10 +1,12 @@
 """Configuration, paths, and domain constants for the SingaRoar backend."""
 
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
-MODELS_DIR = BASE_DIR / "models"
+REPO_ROOT = BASE_DIR.parent
+DATA_DIR = Path(os.environ.get("SINGAROAR_DATA_DIR", REPO_ROOT / "data" / "processed"))
+MODELS_DIR = Path(os.environ.get("SINGAROAR_MODELS_DIR", BASE_DIR / "models"))
 
 POST_VAULT_CSV = DATA_DIR / "PostVault.csv"
 EMOTION_CSV = DATA_DIR / "stopword_lemmatized_posts_0_labels_w_emot.csv"

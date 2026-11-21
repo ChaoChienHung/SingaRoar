@@ -8,9 +8,9 @@ matching the format in emotion_output/sampled_labels.csv:
 only id, cleaned_text_normalized, and per-model columns.
 
 Usage:
-    uv run python emotion_inference.py
-    uv run python emotion_inference.py --input intermediate_data/PostVault.csv
-    uv run python emotion_inference.py --model-name j-hartmann/emotion-english-distilroberta-base
+    uv run python scripts/emotion_inference.py
+    uv run python scripts/emotion_inference.py --input data/processed/PostVault.csv
+    uv run python scripts/emotion_inference.py --model-name j-hartmann/emotion-english-distilroberta-base
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MODEL_NAME = "j-hartmann/emotion-english-distilroberta-base"
 TEXT_COLUMN_PRIORITY = ("cleaned_text_normalized", "cleaned_text", "raw_text", "body")
 MAX_TEXT_LENGTH = 256
@@ -37,13 +38,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--input",
-        default="intermediate_data/PostVault.csv",
+        default=str(REPO_ROOT / "data" / "processed" / "PostVault.csv"),
         help="CSV file or directory of CSV files to classify.",
     )
     parser.add_argument(
         "--output-dir",
-        default="emotion_output",
-        help="Directory for enriched CSV outputs. Default: emotion_output",
+        default=str(REPO_ROOT / "outputs" / "emotion_inference"),
+        help="Directory for enriched CSV outputs. Default: outputs/emotion_inference",
     )
     parser.add_argument(
         "--model-name",
