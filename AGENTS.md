@@ -2,6 +2,12 @@
 
 Root instructions and **repo-wide non-regression invariants** for SingaRoar (Python 3 Flask API + React 19 / Vite / Chakra UI v3 dashboard + Jupyter NLP pipeline), a Singapore Reddit (`r/singapore`) text-mining, sentiment/emotion analysis, topic clustering, and document search application. Shared terminology, repository map, everyday workflows, and the only full documentation-ownership map live in `README.md`; `docs/` classification and feature-to-doc routes live in `docs/README.md`.
 
+## Related
+
+- `README.md`: terminology, repository map, everyday workflow, and the full documentation-ownership map.
+- `docs/`: contracts, procedures, guides, and implementation notes; enter through `docs/README.md`.
+- `skills/`: portable task procedures (none yet); check triggers as described in Documentation & Skills below.
+
 ## Commands
 
 Run the smallest relevant check first; run the full gate before handoff or cross-module changes:
@@ -17,7 +23,7 @@ make test && make lint && make build                            # Full gate
 
 ### Always
 
-- Read `README.md` (Terminology, Repository Map, Documentation ownership) and `docs/README.md` (feature navigation) before editing; check `HANDOFF.md` and `git status --short` when resuming work.
+- **Enter through the indexes first (unconditional)**: before any non-trivial task, do both steps in Documentation & Skills (`docs/README.md` routes, `skills/` triggers) and read `README.md` (Terminology, Repository Map, Documentation ownership). When resuming work, read `HANDOFF.md` and check `git status --short`.
 - Resolve all data and model paths relative to `backend/config.py` (`BASE_DIR`); never rely on the current working directory.
 - Keep route handlers thin in `backend/app.py`; place data loading, aggregation, emotion analytics, and retrieval logic in `backend/services/`.
 - Validate query parameters (e.g., `/api/search` `k`, `method`) and return clean `4xx` JSON errors rather than unhandled exceptions.
@@ -42,7 +48,12 @@ make test && make lint && make build                            # Full gate
 
 ## Documentation & Skills
 
-`docs/` contains the system spec (`specs/`), repo procedures (`workflows/`), tech stack (`tech/`), and the portable agent pack (`agents/`). Use `docs/README.md` to find the relevant documents before editing; the notebook stage index lives in `notebooks/README.md`. This repo has no `skills/` folder.
+This file holds no task-to-document routes: they live in one place so they can grow without growing this file. No agent loads these folders automatically, so before any non-trivial task:
+
+1. **`docs/`**: read `docs/README.md` and open every document it routes the task to. To add a route, edit `docs/README.md`, not this file.
+2. **`skills/`**: this repo has none yet. Once added, list triggers with `grep -H '^description:' skills/*/SKILL.md`; when a description's `Use when ...` matches, read that `SKILL.md` in full and follow it.
+
+Repo-specific procedures go in `docs/workflows/`; portable, self-contained ones go in `skills/` (placement rules in `docs/README.md`). The notebook stage index lives in `notebooks/README.md`.
 
 ## Repo-wide non-regression invariants
 
