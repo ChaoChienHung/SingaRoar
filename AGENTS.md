@@ -31,6 +31,7 @@ make test && make lint && make build                            # Full gate
 - Follow React Rules of Hooks and purity rules (no `Math.random()` in render, no hooks after conditional early returns); run `npm run lint` and `npm run build` in `frontend/` after UI edits — both must pass with zero errors.
 - Keep documentation coherent as a whole: read surrounding sections before editing a doc to prevent contradictions or duplication. Update `README.md` when setup commands, endpoints, or directory structure change, and `docs/specs/system-spec.md` when endpoints, response schemas, routes, or datasets change.
 - Review your diff, relevant tests, and user-visible behavior (desktop and mobile when UI changes) before finishing; report what was verified and what was not.
+- **Working with the user**: act as an equal collaborator; when you disagree or see a risk, say so and give your reasons. Label guesses as guesses, and ask when the purpose is unclear. When explaining why, go step by step from the facts to the conclusion without skipping steps.
 - Update `HANDOFF.md` when in-progress state changes or when no work remains (target <= 2,000 tokens, hard limit 6 KiB UTF-8); never copy the backlog from `TODO.md`.
 
 ### Ask first
