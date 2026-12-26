@@ -33,6 +33,7 @@ This page maps `docs/` by purpose and routes each feature to its starting docume
 | `tech/` | Which technologies are used and how they are implemented now | Descriptive | `tech-stack.md` |
 | `agents/` | Portable agent guardrails, Evals, workflows, failure log | Per file | the one exception folder; see below |
 | `miscellaneous/` | Reference material that fits no other category | Not binding | (none yet) |
+| `local/` | Private or machine-only notes and drafts | Not binding; ignored by Git, and committed docs never link here | — |
 
 Placement rules:
 

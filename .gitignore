@@ -20,3 +20,6 @@ dist/
 # Large intermediate artifacts
 *.npy
 *.npz
+
+# Private or machine-only notes
+/docs/local/
