@@ -18,7 +18,7 @@ from services.emotion import build_emotion_analytics
 from services.search import SearchEngine
 
 
-VALID_SEARCH_METHODS = {"bm25", "bm25_hybrid", "tfidf"}
+VALID_SEARCH_METHODS = set(SearchEngine.methods)
 
 
 def create_app(

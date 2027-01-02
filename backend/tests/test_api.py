@@ -211,8 +211,11 @@ def test_search_engine_all_methods(synthetic_env):
     engine = SearchEngine(SAMPLE_POSTS, models_dir)
 
     assert engine.search("   ") == []
+    assert engine.search("mrt", method="unknown") == engine.search("mrt")
+    assert engine.search("mrt", method="TFIDF") == engine.search("mrt", method="tfidf")
 
-    for method in ("bm25", "bm25_hybrid", "tfidf"):
+    assert SearchEngine.methods == {"bm25", "bm25_hybrid", "tfidf"}
+    for method in SearchEngine.methods:
         results = engine.search("mrt breakdown", method=method, top_k=5)
         assert len(results) >= 1
         assert "MRT" in results[0]["title"]
@@ -244,7 +247,7 @@ def test_topic_detail_found_and_not_found(synthetic_client):
 
 
 def test_search_validation_and_methods(synthetic_client):
-    for method in ("bm25", "bm25_hybrid", "tfidf"):
+    for method in SearchEngine.methods:
         res = synthetic_client.get(f"/api/search?q=chicken+rice&method={method}&k=5")
         assert res.status_code == 200
         assert len(res.get_json()) >= 1
@@ -272,7 +275,7 @@ def test_live_app_loads_without_sklearn_warning():
         assert health["posts"] == 31957
         assert health["topics"] == 20
 
-        for method in ("bm25", "bm25_hybrid", "tfidf"):
+        for method in SearchEngine.methods:
             res = client.get(f"/api/search?q=mrt+delay&method={method}&k=5")
             assert res.status_code == 200
             assert len(res.get_json()) == 5

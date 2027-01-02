@@ -28,6 +28,26 @@ class SearchEngine:
             [r.get("lemmatized_full_text", "") or "" for r in rows]
         )
 
+    def _tfidf(self, query: str) -> tuple[np.ndarray, np.ndarray]:
+        vector = self.tfidf_vectorizer.transform([query])
+        scores = cosine_similarity(vector, self.tfidf_matrix).flatten()
+        return scores, scores
+
+    def _bm25(self, query: str) -> tuple[np.ndarray, np.ndarray]:
+        scores = np.asarray(self.bm25_fulltext.get_scores(query.lower().split()), dtype=float)
+        return scores, _normalize(scores)
+
+    def _hybrid(self, query: str) -> tuple[np.ndarray, np.ndarray]:
+        tokens = query.lower().split()
+        body = _normalize(np.asarray(self.bm25_fulltext.get_scores(tokens), dtype=float))
+        title = _normalize(np.asarray(self.bm25_titles.get_scores(tokens), dtype=float))
+        scores = 0.6 * body + 0.4 * title
+        return scores, _normalize(scores)
+
+    # Each scorer returns ranking scores and the relevance values shown to readers.
+    _SCORERS = {"bm25": _bm25, "bm25_hybrid": _hybrid, "tfidf": _tfidf}
+    methods = frozenset(_SCORERS)
+
     def search(self, query: str, method: str = "bm25", top_k: int = 20) -> list[dict]:
         """Search documents using 'bm25', 'bm25_hybrid' (title + body), or 'tfidf'."""
         cleaned = query.strip()
@@ -35,22 +55,8 @@ class SearchEngine:
             return []
 
         top_k = max(1, min(top_k, 50))
-        method = method.lower()
-
-        if method == "tfidf":
-            query_vec = self.tfidf_vectorizer.transform([cleaned])
-            scores = cosine_similarity(query_vec, self.tfidf_matrix).flatten()
-            normalized = scores
-        elif method == "bm25_hybrid":
-            tokens = cleaned.lower().split()
-            body_scores = _normalize(np.asarray(self.bm25_fulltext.get_scores(tokens), dtype=float))
-            title_scores = _normalize(np.asarray(self.bm25_titles.get_scores(tokens), dtype=float))
-            scores = 0.6 * body_scores + 0.4 * title_scores
-            normalized = _normalize(scores)
-        else:
-            tokens = cleaned.lower().split()
-            scores = np.asarray(self.bm25_fulltext.get_scores(tokens), dtype=float)
-            normalized = _normalize(scores)
+        scorer = self._SCORERS.get(method.lower(), self._SCORERS["bm25"])
+        scores, normalized = scorer(self, cleaned)
 
         top_indices = scores.argsort()[::-1][:top_k]
         results = []
